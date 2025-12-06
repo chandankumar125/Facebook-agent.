@@ -26,9 +26,11 @@ export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId
         const fetchMedia = async () => {
             try {
                 const res = await api.media.list(token, adAccountId);
-                setMedia(res.data);
+                const mediaData = res.data.data || res.data || [];
+                setMedia(Array.isArray(mediaData) ? mediaData : []);
             } catch (error) {
                 console.error("Failed to fetch media", error);
+                setMedia([]);
             } finally {
                 setLoading(false);
             }
@@ -49,7 +51,8 @@ export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId
             await api.media.upload(token, adAccountId, file);
             // Refresh list
             const res = await api.media.list(token, adAccountId);
-            setMedia(res.data);
+            const mediaData = res.data.data || res.data || [];
+            setMedia(Array.isArray(mediaData) ? mediaData : []);
         } catch (error) {
             console.error("Upload failed", error);
             alert("Upload failed. Please check your permissions and file type.");

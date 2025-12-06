@@ -41,13 +41,16 @@ async def list_ad_accounts(access_token: str = Query(...)):
             )
             
             if response.status_code != 200:
+                print(f"❌ Facebook API Error: {response.text}")
                 raise HTTPException(
                     status_code=response.status_code,
                     detail=f"Facebook API error: {response.text}"
                 )
             
             data = response.json()
+            print(f"🔍 RAW FACEBOOK RESPONSE: {data}")  # Debug print
             accounts = data.get("data", [])
+            print(f"✅ Found {len(accounts)} accounts")
             
             # Transform to match frontend expectations
             # Remove 'act_' prefix from IDs for display, but keep original for API calls

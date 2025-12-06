@@ -21,7 +21,7 @@ class CampaignPublishRequest(BaseModel):
     media_id: str
     media_type: str  # 'image' or 'video'
     objective: Optional[str] = "OUTCOME_TRAFFIC"
-    budget: Optional[int] = 1000  # Daily budget in cents (e.g., 1000 = $10)
+    budget: Optional[int] = 20000  # Increased for safety (e.g., ~$20 or ₹200) to meet minimums
     targeting: Optional[Dict[str, Any]] = None
 
 
@@ -49,6 +49,11 @@ async def publish_campaign(request: CampaignPublishRequest):
         async with httpx.AsyncClient(timeout=60.0) as client:
             
             # Extract campaign data
+            print(f"🚀 STARTING PUBLISH PROCESS")
+            print(f"Account: {request.ad_account_id}")
+            print(f"Page: {request.page_id}")
+            print(f"Media: {request.media_id} ({request.media_type})")
+            
             headline = request.campaign_data.get("headline", "")
             ad_copy = request.campaign_data.get("ad_copy", "")
             campaign_name = f"Campaign - {headline[:30]}"
@@ -60,18 +65,24 @@ async def publish_campaign(request: CampaignPublishRequest):
                 json={
                     "name": campaign_name,
                     "objective": request.objective,
-                    "status": "PAUSED",  # Start paused for safety
-                    "special_ad_categories": []
+                    "status": "PAUSED",
+                    "special_ad_categories": [],
+                    # Explicitly disable CBO to use AdSet level budgets
+                    "is_adset_budget_sharing_enabled": False
                 }
             )
             
             if campaign_response.status_code not in [200, 201]:
+                print(f"❌ FAILED TO CREATE CAMPAIGN")
+                print(f"Status: {campaign_response.status_code}")
+                print(f"Response: {campaign_response.text}")
                 raise HTTPException(
                     status_code=campaign_response.status_code,
                     detail=f"Failed to create campaign: {campaign_response.text}"
                 )
             
             campaign_data = campaign_response.json()
+            print(f"✅ Campaign Created: {campaign_data.get('id')}")
             campaign_id = campaign_data.get("id")
             
             # Step 2: Create Ad Set
@@ -98,12 +109,16 @@ async def publish_campaign(request: CampaignPublishRequest):
             )
             
             if adset_response.status_code not in [200, 201]:
+                print(f"❌ FAILED TO CREATE AD SET")
+                print(f"Status: {adset_response.status_code}")
+                print(f"Response: {adset_response.text}")
                 raise HTTPException(
                     status_code=adset_response.status_code,
                     detail=f"Failed to create ad set: {adset_response.text}"
                 )
             
             adset_data = adset_response.json()
+            print(f"✅ Ad Set Created: {adset_data.get('id')}")
             adset_id = adset_data.get("id")
             
             # Step 3: Create Ad Creative
@@ -149,6 +164,9 @@ async def publish_campaign(request: CampaignPublishRequest):
             )
             
             if creative_response.status_code not in [200, 201]:
+                print(f"❌ FAILED TO CREATE AD CREATIVE")
+                print(f"Status: {creative_response.status_code}")
+                print(f"Response: {creative_response.text}")
                 raise HTTPException(
                     status_code=creative_response.status_code,
                     detail=f"Failed to create ad creative: {creative_response.text}"

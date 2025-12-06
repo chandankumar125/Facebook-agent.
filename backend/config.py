@@ -9,15 +9,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    """Application configuration"""
+    """Application configuration - Universal multi-tenant setup"""
     
-    # OpenAI Configuration
+    # OpenAI Configuration (Only required environment variable)
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-    
-    # Facebook API Configuration
-    FACEBOOK_APP_ID = os.getenv("FACEBOOK_APP_ID", "")
-    FACEBOOK_APP_SECRET = os.getenv("FACEBOOK_APP_SECRET", "")
-    FACEBOOK_ACCESS_TOKEN = os.getenv("FACEBOOK_ACCESS_TOKEN", "")
     
     # Server Configuration
     HOST = os.getenv("HOST", "0.0.0.0")
@@ -27,26 +22,21 @@ class Config:
     # CORS Configuration
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
     
+    # Optional: Default Facebook App ID for frontend OAuth (can be overridden by user)
+    DEFAULT_FACEBOOK_APP_ID = os.getenv("DEFAULT_FACEBOOK_APP_ID", "")
+    
     @classmethod
     def validate(cls):
         """Validate required configuration"""
-        required_vars = [
-            "OPENAI_API_KEY",
-            "FACEBOOK_APP_ID",
-            "FACEBOOK_APP_SECRET",
-            "FACEBOOK_ACCESS_TOKEN"
-        ]
+        # Only OpenAI API key is required for AI agent functionality
+        # Users provide their own Facebook tokens
+        if not cls.OPENAI_API_KEY:
+            print("⚠️  Warning: OPENAI_API_KEY is not set")
+            print("AI-powered campaign generation will not work without it")
+            print("Please set OPENAI_API_KEY in your .env file")
+            return False
         
-        missing = []
-        for var in required_vars:
-            if not getattr(cls, var):
-                missing.append(var)
-        
-        if missing:
-            print(f"⚠️  Warning: Missing environment variables: {', '.join(missing)}")
-            print("Please create a .env file with the required variables")
-        
-        return len(missing) == 0
+        return True
 
 # Validate configuration on import
 Config.validate()

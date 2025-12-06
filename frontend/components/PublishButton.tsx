@@ -18,6 +18,26 @@ export const PublishButton: React.FC<PublishButtonProps> = ({ campaignData, toke
 
     const handlePublish = async () => {
         setPublishing(true);
+        console.log("📤 Publishing Campaign with:", {
+            campaign_data: campaignData,
+            access_token: token ? "PRESENT" : "MISSING",
+            ad_account_id: adAccountId,
+            page_id: pageId,
+            media_id: mediaId,
+            media_type: mediaType
+        });
+
+        if (!pageId || !mediaId || !adAccountId || !token) {
+            alert(`Missing required fields: 
+                ${!pageId ? 'Page ID ' : ''}
+                ${!mediaId ? 'Media ID ' : ''}
+                ${!adAccountId ? 'Ad Account ID ' : ''}
+                ${!token ? 'Token ' : ''}
+            `);
+            setPublishing(false);
+            return;
+        }
+
         try {
             const res = await api.campaign.publish({
                 campaign_data: campaignData,
@@ -29,9 +49,12 @@ export const PublishButton: React.FC<PublishButtonProps> = ({ campaignData, toke
             });
             setPublished(true);
             onPublish(res.data);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Publish failed", error);
-            alert("Publish failed. Check console for details.");
+            const errorMsg = error.response?.data?.detail
+                ? JSON.stringify(error.response.data.detail)
+                : (error.message || "Unknown error");
+            alert(`Publish failed: ${errorMsg}`);
         } finally {
             setPublishing(false);
         }

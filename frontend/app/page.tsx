@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { FacebookLogin } from '@/components/FacebookLogin';
 import { AdAccountSelector } from '@/components/AdAccountSelector';
+import { PageSelector } from '@/components/PageSelector';
 import { MediaSelector } from '@/components/MediaSelector';
 import { CampaignPreview } from '@/components/CampaignPreview';
 import { PublishButton } from '@/components/PublishButton';
@@ -13,6 +14,7 @@ import { api } from '@/src/lib/api';
 const STEPS = [
   { id: 'login', title: 'Connect' },
   { id: 'account', title: 'Ad Account' },
+  { id: 'page', title: 'Page' },
   { id: 'media', title: 'Creative' },
   { id: 'preview', title: 'AI Assistant' },
   { id: 'publish', title: 'Launch' },
@@ -22,6 +24,7 @@ export default function Home() {
   const [currentStep, setCurrentStep] = useState(0);
   const [token, setToken] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
+  const [pageId, setPageId] = useState<string | null>(null);
   const [mediaId, setMediaId] = useState<string | null>(null);
   const [campaignData, setCampaignData] = useState<any>(null);
 
@@ -33,6 +36,11 @@ export default function Home() {
   const handleAccountSelect = (id: string) => {
     setAccountId(id);
     setCurrentStep(2);
+  };
+
+  const handlePageSelect = (id: string) => {
+    setPageId(id);
+    setCurrentStep(3);
   };
 
   const [mediaType, setMediaType] = useState<string>('image');
@@ -57,7 +65,7 @@ export default function Home() {
 
     const initialPayload = {
       ad_account_id: accountId,
-      page_id: "page_1", // Still mocking page ID as we didn't build a selector for it yet
+      page_id: pageId,
       media_id: id,
       objective: "OUTCOME_TRAFFIC",
       thread_id: "new_thread_" + Date.now()
@@ -66,7 +74,7 @@ export default function Home() {
     // ... rest of logic
     api.agent.preview(initialPayload).then(res => {
       setCampaignData(res.data);
-      setCurrentStep(3);
+      setCurrentStep(4);
     }).catch(err => console.error(err));
   };
 
@@ -118,7 +126,7 @@ export default function Home() {
       <main className="flex-1 max-w-5xl w-full mx-auto p-8">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 min-h-[600px] flex flex-col items-center justify-center relative">
 
-          {currentStep > 0 && currentStep < 4 && (
+          {currentStep > 0 && currentStep < 5 && (
             <button
               onClick={() => setCurrentStep(prev => prev - 1)}
               className="absolute top-8 left-8 text-gray-400 hover:text-gray-600 flex items-center gap-1 text-sm font-medium transition-colors"
@@ -147,17 +155,24 @@ export default function Home() {
 
             {currentStep === 2 && token && accountId && (
               <div className="flex flex-col items-center w-full">
+                <h2 className="text-2xl font-bold mb-8">Select Facebook Page</h2>
+                <PageSelector token={token} onSelect={handlePageSelect} />
+              </div>
+            )}
+
+            {currentStep === 3 && token && accountId && pageId && (
+              <div className="flex flex-col items-center w-full">
                 <h2 className="text-2xl font-bold mb-8">Choose Creative Asset</h2>
                 <MediaSelector token={token} adAccountId={accountId} onSelect={handleMediaSelectWithObj} />
               </div>
             )}
 
-            {currentStep === 3 && campaignData && (
+            {currentStep === 4 && campaignData && (
               <div className="flex flex-col items-center w-full h-full">
                 <div className="flex items-center justify-between w-full mb-6">
                   <h2 className="text-2xl font-bold">Refine Your Campaign</h2>
                   <button
-                    onClick={() => setCurrentStep(4)}
+                    onClick={() => setCurrentStep(5)}
                     className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
                   >
                     Proceed to Publish
@@ -167,7 +182,7 @@ export default function Home() {
               </div>
             )}
 
-            {currentStep === 4 && campaignData && token && accountId && mediaId && (
+            {currentStep === 5 && campaignData && token && accountId && pageId && mediaId && (
               <div className="flex flex-col items-center text-center">
                 <h2 className="text-3xl font-bold mb-4">Ready to Launch?</h2>
                 <p className="text-gray-500 mb-8 max-w-md">
@@ -177,9 +192,7 @@ export default function Home() {
                   campaignData={campaignData}
                   token={token}
                   adAccountId={accountId}
-                  pageId="100569302824248" // Hardcoded Page ID for now as requested "basic ad creation" doesn't strictly require page selector UI but API needs it. 
-                  // I should probably add a Page Selector but user didn't ask for it explicitly in this turn, just "integrate perfectly".
-                  // I'll use a placeholder or fetch first page.
+                  pageId={pageId}
                   mediaId={mediaId}
                   mediaType={mediaType}
                   onPublish={handlePublishSuccess}
