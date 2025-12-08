@@ -29,5 +29,15 @@ export const api = {
     },
     campaign: {
         publish: (data: any) => axios.post(`${API_URL}/publish`, data),
+        uploadCsv: (token: string, adAccountId: string, pageId: string, file: File) => {
+            const formData = new FormData();
+            formData.append('access_token', token);
+            formData.append('ad_account_id', adAccountId);
+            formData.append('page_id', pageId);
+            formData.append('file', file);
+            return axios.post(`${API_URL}/publish/csv-launch`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+        }
     }
 };
