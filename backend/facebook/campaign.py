@@ -165,8 +165,22 @@ async def publish_campaign(request: CampaignPublishRequest):
             
             if creative_response.status_code not in [200, 201]:
                 print(f"❌ FAILED TO CREATE AD CREATIVE")
+                error_data = creative_response.json()
+                error_details = error_data.get("error", {})
                 print(f"Status: {creative_response.status_code}")
                 print(f"Response: {creative_response.text}")
+                
+                # Check for App Mode error
+                if error_details.get("error_subcode") == 1885183:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            "Facebook App is in Development Mode. "
+                            "You must switch your App to 'Live' mode in the Facebook App Dashboard "
+                            "(Settings > Basic > Switch toggle to Live) to create ad creatives."
+                        )
+                    )
+                
                 raise HTTPException(
                     status_code=creative_response.status_code,
                     detail=f"Failed to create ad creative: {creative_response.text}"
@@ -195,6 +209,15 @@ async def publish_campaign(request: CampaignPublishRequest):
             
             ad_data = ad_response.json()
             ad_id = ad_data.get("id")
+            print(f"✅ Ad Created: {ad_id}")
+            
+            success_message = (
+                f"Campaign Published Successfully!\n"
+                f"Campaign ID: {campaign_id}\n"
+                f"Ad Set ID: {adset_id}\n"
+                f"Ad ID: {ad_id}\n"
+                f"Status: PAUSED"
+            )
             
             return CampaignPublishResponse(
                 success=True,
@@ -202,7 +225,7 @@ async def publish_campaign(request: CampaignPublishRequest):
                 adset_id=adset_id,
                 ad_id=ad_id,
                 creative_id=creative_id,
-                message=f"Campaign created successfully! Campaign ID: {campaign_id}. Status: PAUSED (activate in Facebook Ads Manager)"
+                message=success_message
             )
             
     except HTTPException:

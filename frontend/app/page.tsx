@@ -43,37 +43,28 @@ export default function Home() {
     setCurrentStep(3);
   };
 
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<string>('image');
 
-  const handleMediaSelect = async (id: string) => {
-    setMediaId(id);
-    // Find media type
-    // In a real app we would look up the item in the list or pass type from selector
-    // For now, let's assume we can get it or default to image. 
-    // Actually, MediaSelector passes ID. We should probably pass the whole object or look it up.
-    // Let's modify MediaSelector to pass type or look it up here if we had the list.
-    // Since we don't have the list here easily without lifting state, let's assume image for now or fix MediaSelector.
-    // Better: Update MediaSelector to pass type.
-  };
-
-  // ... (Wait, I need to fix MediaSelector first to pass type, or lift state)
-  // Let's lift state or just pass type from MediaSelector.
-
-  const handleMediaSelectWithObj = (id: string, type: string) => {
+  const handleMediaSelectWithObj = (id: string, type: string, url: string) => {
     setMediaId(id);
     setMediaType(type);
+    setMediaUrl(url);
 
     const initialPayload = {
       ad_account_id: accountId,
       page_id: pageId,
       media_id: id,
+      media_url: url,
       objective: "OUTCOME_TRAFFIC",
       thread_id: "new_thread_" + Date.now()
     };
 
     // ... rest of logic
     api.agent.preview(initialPayload).then(res => {
-      setCampaignData(res.data);
+      // Ensure backend response data is merged with our known mediaUrl if backend doesn't return it
+      const data = { ...res.data.data, media_url: url };
+      setCampaignData(data);
       setCurrentStep(4);
     }).catch(err => console.error(err));
   };
@@ -102,7 +93,18 @@ export default function Home() {
         {/* Progress Steps */}
         <div className="flex items-center gap-4">
           {STEPS.map((step, idx) => (
-            <div key={step.id} className="flex items-center gap-2">
+            <div
+              key={step.id}
+              className={clsx(
+                "flex items-center gap-2",
+                idx < currentStep ? "cursor-pointer hover:opacity-80" : "cursor-default"
+              )}
+              onClick={() => {
+                if (idx < currentStep) {
+                  setCurrentStep(idx);
+                }
+              }}
+            >
               <div className={clsx(
                 "flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium transition-colors",
                 idx < currentStep ? "bg-green-500 text-white" :
@@ -126,7 +128,7 @@ export default function Home() {
       <main className="flex-1 max-w-5xl w-full mx-auto p-8">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 min-h-[600px] flex flex-col items-center justify-center relative">
 
-          {currentStep > 0 && currentStep < 5 && (
+          {currentStep > 0 && (
             <button
               onClick={() => setCurrentStep(prev => prev - 1)}
               className="absolute top-8 left-8 text-gray-400 hover:text-gray-600 flex items-center gap-1 text-sm font-medium transition-colors"
@@ -163,7 +165,12 @@ export default function Home() {
             {currentStep === 3 && token && accountId && pageId && (
               <div className="flex flex-col items-center w-full">
                 <h2 className="text-2xl font-bold mb-8">Choose Creative Asset</h2>
-                <MediaSelector token={token} adAccountId={accountId} onSelect={handleMediaSelectWithObj} />
+                <MediaSelector
+                  token={token}
+                  adAccountId={accountId}
+                  onSelect={handleMediaSelectWithObj}
+                  initialSelectedId={mediaId}
+                />
               </div>
             )}
 

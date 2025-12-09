@@ -13,12 +13,13 @@ interface MediaItem {
 interface MediaSelectorProps {
     token: string;
     adAccountId: string;
-    onSelect: (mediaId: string, type: string) => void;
+    onSelect: (mediaId: string, type: string, url: string) => void;
+    initialSelectedId?: string | null;
 }
 
-export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId, onSelect }) => {
+export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId, onSelect, initialSelectedId }) => {
     const [media, setMedia] = useState<MediaItem[]>([]);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId || null);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
 
@@ -38,9 +39,9 @@ export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId
         fetchMedia();
     }, [token, adAccountId]);
 
-    const handleSelect = (id: string, type: string) => {
+    const handleSelect = (id: string, type: string, url: string) => {
         setSelectedId(id);
-        onSelect(id, type);
+        onSelect(id, type, url);
     };
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,7 +53,14 @@ export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId
             // Refresh list
             const res = await api.media.list(token, adAccountId);
             const mediaData = res.data.data || res.data || [];
-            setMedia(Array.isArray(mediaData) ? mediaData : []);
+            const newMediaList = Array.isArray(mediaData) ? mediaData : [];
+            setMedia(newMediaList);
+
+            // Auto-select the uploaded item
+            const uploadedItem = newMediaList.find(item => item.name === file.name || item.name.includes(file.name));
+            if (uploadedItem) {
+                handleSelect(uploadedItem.id, uploadedItem.type, uploadedItem.url);
+            }
         } catch (error) {
             console.error("Upload failed", error);
             alert("Upload failed. Please check your permissions and file type.");
@@ -85,7 +93,7 @@ export const MediaSelector: React.FC<MediaSelectorProps> = ({ token, adAccountId
                 {media.map((item) => (
                     <div
                         key={item.id}
-                        onClick={() => handleSelect(item.id, item.type)}
+                        onClick={() => handleSelect(item.id, item.type, item.url)}
                         className={clsx(
                             "relative group cursor-pointer rounded-lg overflow-hidden border-2 transition-all aspect-square",
                             selectedId === item.id ? "border-blue-500 ring-2 ring-blue-500 ring-offset-2" : "border-transparent hover:border-gray-300"

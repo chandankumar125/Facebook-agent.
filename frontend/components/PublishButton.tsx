@@ -15,6 +15,7 @@ interface PublishButtonProps {
 export const PublishButton: React.FC<PublishButtonProps> = ({ campaignData, token, adAccountId, pageId, mediaId, mediaType, onPublish }) => {
     const [publishing, setPublishing] = useState(false);
     const [published, setPublished] = useState(false);
+    const [resultMessage, setResultMessage] = useState<string>("");
 
     const handlePublish = async () => {
         setPublishing(true);
@@ -48,6 +49,7 @@ export const PublishButton: React.FC<PublishButtonProps> = ({ campaignData, toke
                 media_type: mediaType
             });
             setPublished(true);
+            setResultMessage(res.data.message);
             onPublish(res.data);
         } catch (error: any) {
             console.error("Publish failed", error);
@@ -62,9 +64,15 @@ export const PublishButton: React.FC<PublishButtonProps> = ({ campaignData, toke
 
     if (published) {
         return (
-            <div className="flex items-center gap-2 text-green-600 font-bold px-6 py-3 bg-green-50 rounded-lg border border-green-200">
-                <CheckCircle className="w-6 h-6" />
-                Campaign Published Successfully!
+            <div className="flex flex-col items-center gap-2 text-green-600 font-bold px-6 py-3 bg-green-50 rounded-lg border border-green-200">
+                <div className="flex items-center gap-2">
+                    <CheckCircle className="w-6 h-6" />
+                    <span>Campaign Published!</span>
+                </div>
+                {/* Display detailed IDs if available */}
+                <div className="text-xs text-gray-600 font-normal whitespace-pre-wrap text-center mt-2">
+                    {resultMessage || "Campaign Published Successfully!"}
+                </div>
             </div>
         );
     }

@@ -106,7 +106,6 @@ python server.py
 The server will start on `http://localhost:8000`
 
 ## API Documentation
-
 Once the server is running, access the interactive API documentation at:
 
 - **Swagger UI**: http://localhost:8000/docs
@@ -275,7 +274,7 @@ Expected response:
    - Upload/select media
    - Generate campaign with AI
    - Modify as needed
-   - Publish to Facebook
+   - Publish to Meta ads Account
 
 ## Architecture
 
