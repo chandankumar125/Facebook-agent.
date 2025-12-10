@@ -349,3 +349,6 @@ For issues or questions:
 **No credentials in code. Works with any Facebook account. One deployment serves everyone.**
 
 This is a truly universal, multi-tenant application ready for production use! 🚀
+
+
+from - Preview camaign, formatead

@@ -11,6 +11,7 @@ from facebook.auth import router as auth_router
 from facebook.accounts import router as accounts_router
 from facebook.media import router as media_router
 from facebook.campaign import router as campaign_router
+from facebook.management import router as management_router
 from agent.router import router as agent_router
 
 app = FastAPI(
@@ -33,6 +34,7 @@ app.include_router(auth_router)
 app.include_router(accounts_router)
 app.include_router(media_router)
 app.include_router(campaign_router)
+app.include_router(management_router)
 app.include_router(agent_router)
 
 @app.get("/")

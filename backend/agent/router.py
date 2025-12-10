@@ -38,7 +38,6 @@ class CampaignPreviewRequest(BaseModel):
     call_to_action: Optional[str] = None
     destination_url: Optional[str] = None
     creative_description: Optional[str] = None
-    
     messages: Optional[List[str]] = None
     thread_id: Optional[str] = None
 
