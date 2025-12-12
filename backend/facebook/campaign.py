@@ -88,8 +88,8 @@ async def create_campaign_helper(
             "campaign_id": campaign_id,
             "daily_budget": budget,
             "billing_event": "IMPRESSIONS",
-            "optimization_goal": "REACH",
-            "bid_amount": 100,
+            "optimization_goal": "LINK_CLICKS",
+            "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
             "targeting": targeting,
             "status": "PAUSED"
         }
