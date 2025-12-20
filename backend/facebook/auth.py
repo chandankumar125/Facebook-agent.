@@ -5,10 +5,12 @@ Handles OAuth token validation and Facebook Graph API authentication
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 import httpx
+from config import Config
+from typing import Optional, List
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-FB_API_URL = "https://graph.facebook.com/v24.0"
+FB_API_URL = Config.FB_API_URL
 
 
 class FacebookAuthRequest(BaseModel):

@@ -5,6 +5,7 @@ Handles image and video uploads to Facebook Ad Accounts
 from fastapi import APIRouter, HTTPException, Query, UploadFile, File, Form
 from pydantic import BaseModel
 import httpx
+from config import Config
 from typing import List, Optional
 from PIL import Image
 import io
@@ -14,7 +15,7 @@ import tempfile
 
 router = APIRouter(prefix="/media", tags=["Media"])
 
-FB_API_URL = "https://graph.facebook.com/v24.0"
+FB_API_URL = Config.FB_API_URL
 
 # File size limits (in bytes)
 MAX_IMAGE_SIZE = 30 * 1024 * 1024  # 30MB
@@ -177,9 +178,21 @@ async def upload_media(
             
             result = response.json()
             
+            # Extract specific ID for easier frontend consumption
+            media_id = None
+            if is_image:
+                images_dict = result.get("images", {})
+                if images_dict:
+                    # Get the hash of the first (and usually only) image in the response
+                    first_img = list(images_dict.values())[0]
+                    media_id = first_img.get("hash")
+            else:
+                media_id = result.get("id")
+            
             return {
                 "success": True,
                 "media_type": "image" if is_image else "video",
+                "id": media_id,
                 "data": result
             }
             

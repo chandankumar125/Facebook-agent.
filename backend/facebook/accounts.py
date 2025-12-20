@@ -5,11 +5,12 @@ Handles ad accounts and pages retrieval
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 import httpx
-from typing import List
+from config import Config
+from typing import List, Optional
 
 router = APIRouter(tags=["Accounts"])
 
-FB_API_URL = "https://graph.facebook.com/v24.0"
+FB_API_URL = Config.FB_API_URL
 
 
 class AdAccount(BaseModel):

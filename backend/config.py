@@ -25,6 +25,10 @@ class Config:
     # Optional: Default Facebook App ID for frontend OAuth (can be overridden by user)
     DEFAULT_FACEBOOK_APP_ID = os.getenv("DEFAULT_FACEBOOK_APP_ID", "")
     
+    # Facebook API Configuration
+    FB_API_VERSION = "v22.0"
+    FB_API_URL = f"https://graph.facebook.com/{FB_API_VERSION}"
+    
     @classmethod
     def validate(cls):
         """Validate required configuration"""
